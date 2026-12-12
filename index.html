@@ -26,46 +26,117 @@
   <span>🧑‍⚕️</span>
   <h1>Patient Portal</h1>
   <span class="ms-auto opacity-75 small">eHealth Demo · Patient API :3001</span>
+  <span id="who" class="d-none small">
+    <span id="who-name" class="fw-semibold"></span>
+    <button class="btn btn-outline-light btn-sm ms-2 py-0" onclick="signOut()">Sign out</button>
+  </span>
 </div>
 
-<div class="wrap">
+<div class="wrap" id="signedout">
 
-  <div class="panel">
-    <div class="panel-head">Register new patient</div>
-    <div class="panel-body">
-      <div class="row g-2">
-        <div class="col-sm-2"><label>First name</label><input id="fn" class="form-control form-control-sm" value="Anna"></div>
-        <div class="col-sm-2"><label>Last name</label><input id="ln" class="form-control form-control-sm" value="Kovalenko"></div>
-        <div class="col-sm-2"><label>Date of birth</label><input id="dob" type="date" class="form-control form-control-sm" value="1990-05-15"></div>
-        <div class="col-sm-2"><label>Gender</label>
-          <select id="gender" class="form-select form-select-sm">
-            <option value="0">Male</option><option value="1" selected>Female</option><option value="2">Other</option>
-          </select>
-        </div>
-        <div class="col-sm-3"><label>Email</label><input id="email" class="form-control form-control-sm" value="anna@demo.health"></div>
-        <div class="col-sm-1 d-flex align-items-end">
-          <button class="btn btn-main btn-sm w-100" onclick="createPatient()">Add</button>
-        </div>
+  <div class="row g-3">
+    <div class="col-md-4">
+      <div class="panel">
+        <div class="panel-head">Sign in to your PHR</div>
+        <form class="panel-body" onsubmit="signIn(event)">
+          <div class="mb-2"><label>Login</label><input id="si-login" class="form-control form-control-sm" autocomplete="username" required></div>
+          <div class="mb-2"><label>Password</label><input id="si-pass" type="password" class="form-control form-control-sm" autocomplete="current-password" required></div>
+          <button class="btn btn-main btn-sm w-100">Sign in</button>
+          <div id="si-msg" class="mt-2"></div>
+          <div class="text-muted small mt-2">Demo: e.carter · password <code>demo</code></div>
+        </form>
       </div>
-      <div id="reg-msg" class="mt-2"></div>
+    </div>
+    <div class="col-md-8">
+      <div class="panel">
+        <div class="panel-head">New here? Open your PHR</div>
+        <form class="panel-body" onsubmit="register(event)">
+          <div class="row g-2">
+            <div class="col-sm-4"><label>First name</label><input id="fn" class="form-control form-control-sm" value="Anna" required></div>
+            <div class="col-sm-4"><label>Last name</label><input id="ln" class="form-control form-control-sm" value="Kovalenko" required></div>
+            <div class="col-sm-4"><label>Date of birth</label><input id="dob" type="date" class="form-control form-control-sm" value="1990-05-15"></div>
+            <div class="col-sm-4"><label>Gender</label>
+              <select id="gender" class="form-select form-select-sm">
+                <option value="0">Male</option><option value="1" selected>Female</option><option value="2">Other</option>
+              </select>
+            </div>
+            <div class="col-sm-8"><label>Email</label><input id="email" class="form-control form-control-sm" value="anna@demo.health"></div>
+            <div class="col-sm-4"><label>Login</label><input id="rg-login" class="form-control form-control-sm" autocomplete="username" required></div>
+            <div class="col-sm-4"><label>Password</label><input id="rg-pass" type="password" class="form-control form-control-sm" autocomplete="new-password" required></div>
+            <div class="col-sm-4 d-flex align-items-end"><button class="btn btn-main btn-sm w-100">Open my PHR</button></div>
+          </div>
+          <div id="reg-msg" class="mt-2"></div>
+        </form>
+      </div>
     </div>
   </div>
 
+</div>
+
+<div class="wrap d-none" id="app">
+
   <div class="panel">
     <div class="panel-head d-flex justify-content-between align-items-center">
-      Patients
-      <button class="btn btn-outline-secondary btn-sm" onclick="loadPatients()">↻ Refresh</button>
+      My record
+      <button class="btn btn-outline-secondary btn-sm" onclick="loadMe()">↻ Refresh</button>
     </div>
     <div class="panel-body p-0">
       <table class="table table-hover table-sm mb-0">
-        <thead class="table-light"><tr><th>Name</th><th>DOB</th><th>Gender</th><th>Email</th><th>ID</th><th></th></tr></thead>
+        <thead class="table-light"><tr><th>Name</th><th>DOB</th><th>Gender</th><th>Email</th><th>ID <small class="text-muted">(for Hospital / Lab)</small></th></tr></thead>
         <tbody id="patient-list"></tbody>
       </table>
     </div>
   </div>
 
-  <div class="panel" id="consent-panel" style="display:none">
-    <div class="panel-head">Consents — <span id="consent-for"></span></div>
+  <div class="panel">
+    <div class="panel-head">My allergies</div>
+    <div class="panel-body">
+      <form class="row g-2 mb-3" onsubmit="addAllergy(event)">
+        <div class="col-sm-4"><label>Substance</label><input id="al-sub" class="form-control form-control-sm" placeholder="Penicillin" required></div>
+        <div class="col-sm-4"><label>SNOMED CT code <small class="text-muted">(optional)</small></label><input id="al-code" class="form-control form-control-sm" placeholder="372687004"></div>
+        <div class="col-sm-2 d-flex align-items-end"><button class="btn btn-main btn-sm">Add</button></div>
+      </form>
+      <div id="al-msg" class="mb-2"></div>
+      <table class="table table-sm mb-0">
+        <thead class="table-light"><tr><th>Substance</th><th>Code</th><th>Recorded</th><th>DKG</th><th></th></tr></thead>
+        <tbody id="al-list"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">My notes</div>
+    <div class="panel-body">
+      <form class="row g-2 mb-3" onsubmit="addNote(event)">
+        <div class="col-sm-10"><label>Note</label><input id="note-text" class="form-control form-control-sm" placeholder="Had a kidney test at Lab B last week." required></div>
+        <div class="col-sm-2 d-flex align-items-end"><button class="btn btn-main btn-sm w-100">Add</button></div>
+      </form>
+      <div id="note-msg" class="mb-2"></div>
+      <table class="table table-sm mb-0">
+        <thead class="table-light"><tr><th>Recorded</th><th>Note</th><th></th></tr></thead>
+        <tbody id="note-list"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">My documents</div>
+    <div class="panel-body">
+      <form class="row g-2 mb-3" onsubmit="uploadDocument(event)">
+        <div class="col-sm-4"><label>Title <small class="text-muted">(optional)</small></label><input id="doc-title" class="form-control form-control-sm" placeholder="Kidney function test, Lab B"></div>
+        <div class="col-sm-6"><label>PDF file <small class="text-muted">(up to 10 MB)</small></label><input id="doc-file" type="file" accept="application/pdf,.pdf" class="form-control form-control-sm" required></div>
+        <div class="col-sm-2 d-flex align-items-end"><button class="btn btn-main btn-sm w-100">Upload</button></div>
+      </form>
+      <div id="doc-msg" class="mb-2"></div>
+      <table class="table table-sm mb-0">
+        <thead class="table-light"><tr><th>Recorded</th><th>Title</th><th>File</th><th></th></tr></thead>
+        <tbody id="doc-list"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">My consents — who may see my data</div>
     <div class="panel-body">
       <div class="row g-2 mb-3">
         <div class="col-sm-5"><label>Organization ID</label><input id="org" class="form-control form-control-sm" placeholder="hospital-001"></div>
@@ -84,72 +155,194 @@
 
 <script>
 const API = 'http://localhost:3001';
-let selPid = null;
 
-const get  = p => fetch(API+p).then(r=>r.json());
-const post = (p,b) => fetch(API+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(async r=>{if(!r.ok)throw new Error(await r.text());return r.json();});
-const del  = p => fetch(API+p,{method:'DELETE'});
+// The PHR is the patient's own: they sign in (or open a PHR by registering) and see and change only their
+// own record and consents. The access token (POST /auth/login, /auth/register) is kept in this page only:
+// a reload signs out; a 401 means it expired or the API restarted, so sign in again.
+let session = null;
+function api(p,opt={}){
+  if(!session) return Promise.reject(new Error('Not signed in'));
+  const headers={...(opt.headers||{}),Authorization:'Bearer '+session.accessToken};
+  return fetch(API+p,{...opt,headers}).then(r=>{if(r.status===401){signOut('Session ended — sign in again.');throw new Error('Not signed in');}return r;});
+}
+const get  = p => api(p).then(r=>r.json());
+const post = (p,b) => api(p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(async r=>{if(!r.ok)throw new Error(await r.text());return r.json();});
+const del  = p => api(p,{method:'DELETE'});
 const flash = (id,html,t='success') => document.getElementById(id).innerHTML=`<div class="alert alert-${t} p-2 small mb-0">${html}</div>`;
+const me = () => session.patient.id;
 
-async function loadPatients(){
+async function loadMe(){
   const tbody = document.getElementById('patient-list');
   try {
     const rows = await get('/api/patients');
-    tbody.innerHTML = rows.length
-      ? rows.map(p=>`<tr>
+    tbody.innerHTML = rows.map(p=>`<tr>
           <td><strong>${p.firstName} ${p.lastName}</strong></td>
           <td>${p.dateOfBirth}</td><td>${['Male','Female','Other'][p.gender]??p.gender}</td><td>${p.email}</td>
-          <td class="mono">${p.id.slice(0,8)}… <button class="btn btn-link p-0" onclick="navigator.clipboard.writeText('${p.id}')" title="Copy ID">📋</button></td>
-          <td><button class="btn btn-outline-secondary btn-sm" onclick="openConsents('${p.id}','${p.firstName} ${p.lastName}')">Consents</button></td>
-        </tr>`).join('')
-      : '<tr><td colspan="6" class="text-center text-muted py-3">No patients yet</td></tr>';
+          <td class="mono">${p.id} <button class="btn btn-link p-0" onclick="navigator.clipboard.writeText('${p.id}')" title="Copy ID">📋</button></td>
+        </tr>`).join('');
   } catch(e) {
-    tbody.innerHTML = `<tr><td colspan="6" class="text-center text-danger py-3">Failed to load patients: ${e.message} <button class="btn btn-sm btn-outline-danger ms-2" onclick="loadPatients()">Retry</button></td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="5" class="text-center text-danger py-3">Failed to load your record: ${e.message} <button class="btn btn-sm btn-outline-danger ms-2" onclick="loadMe()">Retry</button></td></tr>`;
     throw e;
   }
 }
 
-// Initial load with a few retries — survives a startup race where the API
-// is not ready yet when the page first opens (otherwise the list stayed empty).
-async function loadPatientsWithRetry(attempts=5, delay=800){
-  for (let i=0; i<attempts; i++){
-    try { await loadPatients(); return; }
-    catch { await new Promise(r=>setTimeout(r, delay)); }
-  }
-}
-
-async function createPatient(){
-  try {
-    const p = await post('/api/patients',{firstName:document.getElementById('fn').value,lastName:document.getElementById('ln').value,dateOfBirth:document.getElementById('dob').value,gender:parseInt(document.getElementById('gender').value),email:document.getElementById('email').value});
-    flash('reg-msg',`Registered <strong>${p.firstName} ${p.lastName}</strong> — <code>${p.id}</code>`);
-    loadPatients();
-  } catch(e){flash('reg-msg',e.message,'danger');}
-}
-
-async function openConsents(id,name){
-  selPid=id; document.getElementById('consent-for').textContent=name;
-  document.getElementById('consent-panel').style.display='';
-  const rows = await get(`/api/consents/patient/${id}`);
+async function loadConsents(){
+  const rows = await get(`/api/consents/patient/${me()}`);
   document.getElementById('consent-list').innerHTML = rows.length
     ? rows.map(c=>`<tr><td>${c.organizationId}</td><td>${new Date(c.grantedAt).toLocaleDateString()}</td><td>${c.expiresAt?new Date(c.expiresAt).toLocaleDateString():'—'}</td><td>${c.dkgUal?`<span class="consent-tag" title="${c.dkgUal}">✓ in DKG</span>`:'<span class="consent-tag no" title="Not anchored — physician-access gate will deny">✗ not in DKG</span>'}</td><td><button class="btn btn-outline-danger btn-sm" onclick="revokeConsent('${c.id}')">Revoke</button></td></tr>`).join('')
     : '<tr><td colspan="5" class="text-muted">No consents</td></tr>';
 }
 
+// Text of the patient's own records goes into the page as text, never as HTML.
+const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+async function loadAllergies(){
+  const rows = await get(`/api/allergies/patient/${me()}`);
+  rows.sort((a,b)=>new Date(b.recordedAt)-new Date(a.recordedAt));
+  document.getElementById('al-list').innerHTML = rows.length
+    ? rows.map(a=>`<tr><td><strong>${esc(a.substance)}</strong></td><td class="mono">${esc(a.snomedCode)||'—'}</td><td>${new Date(a.recordedAt).toLocaleDateString()}</td><td>${a.dkgUal?`<span class="consent-tag" title="${esc(a.dkgUal)}">✓ in DKG</span>`:'<span class="consent-tag no">✗ not in DKG</span>'}</td><td><button class="btn btn-outline-danger btn-sm" onclick="deleteAllergy('${a.id}')">✕</button></td></tr>`).join('')
+    : '<tr><td colspan="5" class="text-muted">No allergies recorded</td></tr>';
+}
+
+async function addAllergy(ev){
+  ev.preventDefault();
+  try{
+    // No patientId: the allergy is the signed-in patient's.
+    await post('/api/allergies',{substance:document.getElementById('al-sub').value.trim(),snomedCode:document.getElementById('al-code').value.trim(),source:'Patient PHR'});
+    document.getElementById('al-sub').value=''; document.getElementById('al-code').value='';
+    flash('al-msg','Allergy added');
+    loadAllergies();
+  }catch(e){flash('al-msg',esc(e.message),'danger');}
+}
+
+async function deleteAllergy(id){
+  await del(`/api/allergies/${id}`);
+  loadAllergies();
+}
+
+async function loadNotes(){
+  const rows = await get('/api/notes');
+  document.getElementById('note-list').innerHTML = rows.length
+    ? rows.map(n=>`<tr><td class="text-nowrap">${new Date(n.recordedAt).toLocaleDateString()}</td><td>${esc(n.text)}</td><td><button class="btn btn-outline-danger btn-sm" onclick="deleteNote('${n.id}')">✕</button></td></tr>`).join('')
+    : '<tr><td colspan="3" class="text-muted">No notes</td></tr>';
+}
+
+async function addNote(ev){
+  ev.preventDefault();
+  try{
+    await post('/api/notes',{text:document.getElementById('note-text').value});
+    document.getElementById('note-text').value='';
+    flash('note-msg','Note added');
+    loadNotes();
+  }catch(e){flash('note-msg',esc(e.message),'danger');}
+}
+
+async function deleteNote(id){
+  await del(`/api/notes/${id}`);
+  loadNotes();
+}
+
+async function loadDocuments(){
+  const rows = await get('/api/documents');
+  document.getElementById('doc-list').innerHTML = rows.length
+    ? rows.map(d=>`<tr><td class="text-nowrap">${new Date(d.recordedAt).toLocaleDateString()}</td><td>${esc(d.title)}</td><td><a href="#" onclick="openDocument(event,'${d.id}')">${esc(d.fileName)}</a> <small class="text-muted">${Math.max(1,Math.round(d.size/1024))} KB</small></td><td><button class="btn btn-outline-danger btn-sm" onclick="deleteDocument('${d.id}')">✕</button></td></tr>`).join('')
+    : '<tr><td colspan="4" class="text-muted">No documents</td></tr>';
+}
+
+async function uploadDocument(ev){
+  ev.preventDefault();
+  const file=document.getElementById('doc-file').files[0];
+  if(!file) return;
+  const form=new FormData();
+  form.append('file',file);
+  form.append('title',document.getElementById('doc-title').value);
+  try{
+    // No Content-Type: the browser sets multipart/form-data with its boundary.
+    const r=await api('/api/documents',{method:'POST',body:form});
+    if(!r.ok) throw new Error((await r.json().catch(()=>({}))).error||await r.text());
+    document.getElementById('doc-title').value='';
+    document.getElementById('doc-file').value='';
+    flash('doc-msg','Document uploaded');
+    loadDocuments();
+  }catch(e){flash('doc-msg',esc(e.message),'danger');}
+}
+
+// The file needs the bearer token, so it is fetched and opened from memory.
+async function openDocument(ev,id){
+  ev.preventDefault();
+  const w=window.open('','_blank'); // opened on the click, before the await, so that it is not blocked
+  const r=await api(`/api/documents/${id}/file`);
+  if(!r.ok){w?.close();flash('doc-msg','Document not found','danger');return;}
+  const url=URL.createObjectURL(await r.blob());
+  if(w) w.location=url; else window.location=url;
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+
+async function deleteDocument(id){
+  await del(`/api/documents/${id}`);
+  loadDocuments();
+}
+
 async function grantConsent(){
   try{
     const exp=document.getElementById('exp').value;
-    await post('/api/consents',{patientId:selPid,organizationId:document.getElementById('org').value,expiresAt:exp?new Date(exp).toISOString():null});
+    // No patientId: the consent is the signed-in patient's.
+    await post('/api/consents',{organizationId:document.getElementById('org').value,expiresAt:exp?new Date(exp).toISOString():null});
     flash('consent-msg','Consent granted');
-    openConsents(selPid,document.getElementById('consent-for').textContent);
+    loadConsents();
   }catch(e){flash('consent-msg',e.message,'danger');}
 }
 
 async function revokeConsent(id){
   await del(`/api/consents/${id}`);
-  openConsents(selPid,document.getElementById('consent-for').textContent);
+  loadConsents();
 }
 
-loadPatientsWithRetry();
+// Signs in (path /auth/login) or opens a PHR (path /auth/register); both answer with the session.
+async function start(path, body, msgId){
+  document.getElementById(msgId).innerHTML='';
+  try{
+    const r=await fetch(API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    if(r.status===401){flash(msgId,'Wrong login or password','danger');return;}
+    if(r.status===409){flash(msgId,'That login is taken','danger');return;}
+    if(!r.ok) throw new Error(await r.text()||('HTTP '+r.status));
+    session=await r.json();
+  }catch(e){flash(msgId,e.message,'danger');return;}
+  document.getElementById('si-pass').value=''; document.getElementById('rg-pass').value='';
+  document.getElementById('who-name').textContent=`${session.patient.firstName} ${session.patient.lastName}`;
+  document.getElementById('signedout').classList.add('d-none');
+  document.getElementById('who').classList.remove('d-none');
+  document.getElementById('app').classList.remove('d-none');
+  // Initial load with a few retries — survives a startup race where the API is not ready yet.
+  (async ()=>{ for(let i=0;i<5&&session;i++){ try{ await loadMe(); await Promise.all([loadAllergies(),loadNotes(),loadDocuments(),loadConsents()]); return; } catch{ await new Promise(r=>setTimeout(r,800)); } } })();
+}
+
+function signIn(ev){
+  ev.preventDefault();
+  start('/auth/login',{login:document.getElementById('si-login').value.trim(),password:document.getElementById('si-pass').value},'si-msg');
+}
+
+function register(ev){
+  ev.preventDefault();
+  start('/auth/register',{
+    login:document.getElementById('rg-login').value.trim(),
+    password:document.getElementById('rg-pass').value,
+    firstName:document.getElementById('fn').value,
+    lastName:document.getElementById('ln').value,
+    dateOfBirth:document.getElementById('dob').value||null,
+    gender:parseInt(document.getElementById('gender').value),
+    email:document.getElementById('email').value,
+  },'reg-msg');
+}
+
+function signOut(msg){
+  session=null;
+  document.getElementById('app').classList.add('d-none');
+  document.getElementById('who').classList.add('d-none');
+  document.getElementById('signedout').classList.remove('d-none');
+  document.getElementById('si-msg').innerHTML='';
+  if(typeof msg==='string') flash('si-msg',msg,'warning');
+}
 </script>
 </body>
 </html>
