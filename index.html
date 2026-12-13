@@ -157,6 +157,14 @@
 <script>
 const API = 'http://localhost:3001';
 
+// Copies text and shows on the button for a moment that it was copied.
+function copyText(btn, text){
+  navigator.clipboard.writeText(text).then(()=>{
+    const was=btn.textContent; btn.textContent='✓'; btn.disabled=true;
+    setTimeout(()=>{ btn.textContent=was; btn.disabled=false; },1500);
+  });
+}
+
 // The PHR is the patient's own: they sign in (or open a PHR by registering) and see and change only their
 // own record and consents. The access token (POST /auth/login, /auth/register) is kept in this page only:
 // a reload signs out; a 401 means it expired or the API restarted, so sign in again.
@@ -179,7 +187,7 @@ async function loadMe(){
     tbody.innerHTML = rows.map(p=>`<tr>
           <td><strong>${p.firstName} ${p.lastName}</strong></td>
           <td>${p.dateOfBirth}</td><td>${['Male','Female','Other'][p.gender]??p.gender}</td><td>${p.email}</td>
-          <td class="mono">${p.id} <button class="btn btn-link p-0" onclick="navigator.clipboard.writeText('${p.id}')" title="Copy ID">📋</button></td>
+          <td class="mono">${p.id} <button class="btn btn-link p-0" onclick="copyText(this,'${p.id}')" title="Copy ID">📋</button></td>
         </tr>`).join('');
   } catch(e) {
     tbody.innerHTML = `<tr><td colspan="5" class="text-center text-danger py-3">Failed to load your record: ${e.message} <button class="btn btn-sm btn-outline-danger ms-2" onclick="loadMe()">Retry</button></td></tr>`;
