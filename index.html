@@ -139,13 +139,14 @@
     <div class="panel-head">My consents — who may see my data</div>
     <div class="panel-body">
       <div class="row g-2 mb-3">
-        <div class="col-sm-5"><label>Organization ID</label><input id="org" class="form-control form-control-sm" placeholder="hospital-001"></div>
+        <div class="col-sm-3"><label>Organization ID</label><input id="org" class="form-control form-control-sm" placeholder="hospital-1"></div>
+        <div class="col-sm-3"><label>Whose records</label><input id="cust" class="form-control form-control-sm" placeholder="same as organization" title="The custodian that holds the records the organization may see, e.g. lab-1. Empty: the organization's own records."></div>
         <div class="col-sm-3"><label>Expires (optional)</label><input id="exp" type="datetime-local" class="form-control form-control-sm"></div>
         <div class="col-sm-2 d-flex align-items-end"><button class="btn btn-main btn-sm" onclick="grantConsent()">Grant</button></div>
       </div>
       <div id="consent-msg" class="mb-2"></div>
       <table class="table table-sm mb-0">
-        <thead class="table-light"><tr><th>Organization</th><th>Granted</th><th>Expires</th><th>DKG</th><th></th></tr></thead>
+        <thead class="table-light"><tr><th>Organization</th><th>Whose records</th><th>Granted</th><th>Expires</th><th>DKG</th><th></th></tr></thead>
         <tbody id="consent-list"></tbody>
       </table>
     </div>
@@ -189,8 +190,8 @@ async function loadMe(){
 async function loadConsents(){
   const rows = await get(`/api/consents/patient/${me()}`);
   document.getElementById('consent-list').innerHTML = rows.length
-    ? rows.map(c=>`<tr><td>${c.organizationId}</td><td>${new Date(c.grantedAt).toLocaleDateString()}</td><td>${c.expiresAt?new Date(c.expiresAt).toLocaleDateString():'—'}</td><td>${c.dkgUal?`<span class="consent-tag" title="${c.dkgUal}">✓ in DKG</span>`:'<span class="consent-tag no" title="Not anchored — physician-access gate will deny">✗ not in DKG</span>'}</td><td><button class="btn btn-outline-danger btn-sm" onclick="revokeConsent('${c.id}')">Revoke</button></td></tr>`).join('')
-    : '<tr><td colspan="5" class="text-muted">No consents</td></tr>';
+    ? rows.map(c=>`<tr><td>${esc(c.organizationId)}</td><td>${esc(c.custodianId||c.organizationId)}</td><td>${new Date(c.grantedAt).toLocaleDateString()}</td><td>${c.expiresAt?new Date(c.expiresAt).toLocaleDateString():'—'}</td><td>${c.dkgUal?`<span class="consent-tag" title="${c.dkgUal}">✓ in DKG</span>`:'<span class="consent-tag no" title="Not anchored — physician-access gate will deny">✗ not in DKG</span>'}</td><td><button class="btn btn-outline-danger btn-sm" onclick="revokeConsent('${c.id}')">Revoke</button></td></tr>`).join('')
+    : '<tr><td colspan="6" class="text-muted">No consents</td></tr>';
 }
 
 // Text of the patient's own records goes into the page as text, never as HTML.
@@ -287,7 +288,8 @@ async function grantConsent(){
   try{
     const exp=document.getElementById('exp').value;
     // No patientId: the consent is the signed-in patient's.
-    await post('/api/consents',{organizationId:document.getElementById('org').value,expiresAt:exp?new Date(exp).toISOString():null});
+    const cust=document.getElementById('cust').value.trim();
+    await post('/api/consents',{organizationId:document.getElementById('org').value,custodianId:cust||null,expiresAt:exp?new Date(exp).toISOString():null});
     flash('consent-msg','Consent granted');
     loadConsents();
   }catch(e){flash('consent-msg',e.message,'danger');}
